@@ -1,6 +1,6 @@
 /** The fast paths against the general ones, on generated ASCII spliced with the corpus; see `surface.ts`. */
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, it, vi } from 'vitest';
 
 import { asciiAndBeyond, bothPaths, runs } from './surface.js';
@@ -11,8 +11,8 @@ vi.mock('../../internal/fastPath.js', async (importOriginal) => {
 });
 
 describe('the fast paths and the general ones', () => {
-  it('agree on generated ASCII spliced with the corpus', () => {
-    fc.assert(
+  it('agree on generated ASCII spliced with the corpus', async () => {
+    await fc.assert(
       fc.property(asciiAndBeyond, (s) => {
         bothPaths(s);
       }),

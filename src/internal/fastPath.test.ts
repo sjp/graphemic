@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SegmenterUnavailableError } from '../errors.js';
@@ -62,8 +62,8 @@ describe('isTrivial', () => {
     if (isTrivial(s)) expect(graphemes.toArray(s).length).toBe(s.length);
   });
 
-  it('implies one grapheme, one code point and one byte per code unit', () => {
-    fc.assert(
+  it('implies one grapheme, one code point and one byte per code unit', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'grapheme' }), (s) => {
         if (!isTrivial(s)) return;
 

@@ -22,7 +22,7 @@
  * case count CI asks for, one file was the whole of the test step.
  */
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import * as graphemes from '../../graphemes.js';
@@ -150,8 +150,8 @@ export function describeNamespace(namespace: Namespace): void {
   const { measure } = namespace;
 
   describe(namespace.name, () => {
-    it('measures what its reference measure does', () => {
-      fc.assert(
+    it('measures what its reference measure does', async () => {
+      await fc.assert(
         fc.property(anyString, (s) => {
           expect(namespace.length(s)).toBe(measure(s));
         }),
@@ -160,8 +160,8 @@ export function describeNamespace(namespace: Namespace): void {
     });
 
     describe.each(truncateCalls(namespace))('truncate %s', (_label, options) => {
-      it('never exceeds the budget', () => {
-        fc.assert(
+      it('never exceeds the budget', async () => {
+        await fc.assert(
           fc.property(withBudget(measure), ([s, max]) => {
             expect(measure(namespace.truncate(s, max, options))).toBeLessThanOrEqual(max);
           }),
@@ -169,8 +169,8 @@ export function describeNamespace(namespace: Namespace): void {
         );
       });
 
-      it('returns the string itself when all of it fits', () => {
-        fc.assert(
+      it('returns the string itself when all of it fits', async () => {
+        await fc.assert(
           fc.property(anyString, (s) => {
             expect(namespace.truncate(s, measure(s), options)).toBe(s);
           }),
@@ -182,8 +182,8 @@ export function describeNamespace(namespace: Namespace): void {
     describe.each(namespace.boundaries)('truncate on %s boundaries', (boundary) => {
       const options = { boundary } satisfies TruncateOptions;
 
-      it('keeps a prefix of the string', () => {
-        fc.assert(
+      it('keeps a prefix of the string', async () => {
+        await fc.assert(
           fc.property(withBudget(measure), ([s, max]) => {
             expect(s.startsWith(namespace.truncate(s, max, options))).toBe(true);
           }),
@@ -191,8 +191,8 @@ export function describeNamespace(namespace: Namespace): void {
         );
       });
 
-      it('keeps as much of it as the budget allows', () => {
-        fc.assert(
+      it('keeps as much of it as the budget allows', async () => {
+        await fc.assert(
           fc.property(withBudget(measure), ([s, max]) => {
             const kept = namespace.truncate(s, max, options);
             if (kept === s) return;
@@ -206,8 +206,8 @@ export function describeNamespace(namespace: Namespace): void {
         );
       });
 
-      it('slices the whole string back when the range covers it', () => {
-        fc.assert(
+      it('slices the whole string back when the range covers it', async () => {
+        await fc.assert(
           fc.property(anyString, (s) => {
             expect(namespace.slice(s, 0, measure(s), options)).toBe(s);
           }),
@@ -215,8 +215,8 @@ export function describeNamespace(namespace: Namespace): void {
         );
       });
 
-      it('never makes a well-formed string ill-formed', () => {
-        fc.assert(
+      it('never makes a well-formed string ill-formed', async () => {
+        await fc.assert(
           fc.property(withRange(measure), ([s, start, end]) => {
             expect(staysWellFormed(s, namespace.slice(s, start, end, options))).toBe(true);
             expect(staysWellFormed(s, namespace.truncate(s, Math.abs(end), options))).toBe(true);
@@ -226,8 +226,8 @@ export function describeNamespace(namespace: Namespace): void {
       });
     });
 
-    it('cuts only between whole characters', () => {
-      fc.assert(
+    it('cuts only between whole characters', async () => {
+      await fc.assert(
         fc.property(withRange(measure), ([s, start, end]) => {
           const whole = graphemes.toArray(s);
           expect(isContiguousRun(whole, graphemes.toArray(namespace.slice(s, start, end)))).toBe(
