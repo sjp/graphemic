@@ -1,6 +1,6 @@
 /** Properties of the `graphemes` operations no other namespace has; see `shared.ts`. */
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import * as graphemes from '../../graphemes.js';
@@ -16,8 +16,8 @@ import {
 } from './shared.js';
 
 describe('graphemes.slice', () => {
-  it('matches Array#slice over the grapheme array', () => {
-    fc.assert(
+  it('matches Array#slice over the grapheme array', async () => {
+    await fc.assert(
       fc.property(withRange(oracles.graphemes), ([s, start, end]) => {
         expect(graphemes.slice(s, start, end)).toBe(
           graphemes.toArray(s).slice(start, end).join(''),
@@ -29,8 +29,8 @@ describe('graphemes.slice', () => {
 });
 
 describe('graphemes.reverse', () => {
-  it('keeps every code unit, in some order', () => {
-    fc.assert(
+  it('keeps every code unit, in some order', async () => {
+    await fc.assert(
       fc.property(anyString, (s) => {
         // Code units rather than code points: reversing '\uDC4B\uD83D', two lone
         // surrogates, stands them the right way round and they become the single
@@ -41,8 +41,8 @@ describe('graphemes.reverse', () => {
     );
   });
 
-  it('is its own inverse unless reversing joins characters that were apart', () => {
-    fc.assert(
+  it('is its own inverse unless reversing joins characters that were apart', async () => {
+    await fc.assert(
       fc.property(anyString, (s) => {
         const reversed = graphemes.reverse(s);
         // Reversal is only an involution when the result segments back into the
@@ -67,8 +67,8 @@ const withOwnRun = anyString.chain((s) => {
 });
 
 describe('graphemes.split', () => {
-  it('rejoins on the separator it split by', () => {
-    fc.assert(
+  it('rejoins on the separator it split by', async () => {
+    await fc.assert(
       fc.property(withOwnRun, ([s, separator]) => {
         expect(graphemes.split(s, separator).join(separator)).toBe(s);
       }),
@@ -76,8 +76,8 @@ describe('graphemes.split', () => {
     );
   });
 
-  it('cuts only between whole characters', () => {
-    fc.assert(
+  it('cuts only between whole characters', async () => {
+    await fc.assert(
       fc.property(withOwnRun, ([s, separator]) => {
         const whole = graphemes.toArray(s);
         for (const piece of graphemes.split(s, separator)) {
@@ -91,8 +91,8 @@ describe('graphemes.split', () => {
 });
 
 describe('graphemes.chunk', () => {
-  it('cuts into pieces that rejoin exactly', () => {
-    fc.assert(
+  it('cuts into pieces that rejoin exactly', async () => {
+    await fc.assert(
       fc.property(anyString, fc.integer({ min: 1, max: 16 }), (s, size) => {
         const pieces = graphemes.chunk(s, size);
         expect(pieces.join('')).toBe(s);
@@ -109,8 +109,8 @@ describe('graphemes.chunk', () => {
 });
 
 describe('graphemes.indexOf', () => {
-  it('reports an index that slices back to the needle', () => {
-    fc.assert(
+  it('reports an index that slices back to the needle', async () => {
+    await fc.assert(
       fc.property(withOwnRun, ([s, search]) => {
         const found = graphemes.indexOf(s, search);
         if (found === -1) return;
@@ -129,8 +129,8 @@ describe('graphemes.padStart and graphemes.padEnd', () => {
   // documented on both functions.
   const standaloneFills = fc.constantFrom(' ', '.', '0', 'ab', '\u{1F44B}', '\u{1F1E6}\u{1F1FA}');
 
-  it('pads to exactly the width asked for', () => {
-    fc.assert(
+  it('pads to exactly the width asked for', async () => {
+    await fc.assert(
       fc.property(unjoinable, fc.nat({ max: 40 }), standaloneFills, (s, target, fill) => {
         const expected = Math.max(target, graphemes.length(s));
         expect(graphemes.length(graphemes.padStart(s, target, fill))).toBe(expected);
@@ -140,8 +140,8 @@ describe('graphemes.padStart and graphemes.padEnd', () => {
     );
   });
 
-  it('leaves the string itself intact at either end', () => {
-    fc.assert(
+  it('leaves the string itself intact at either end', async () => {
+    await fc.assert(
       fc.property(unjoinable, fc.nat({ max: 40 }), standaloneFills, (s, target, fill) => {
         const padded = graphemes.padStart(s, target, fill);
         expect(padded.endsWith(s)).toBe(true);

@@ -1,6 +1,6 @@
 /** Segmentation itself, and the shared namespace properties for `graphemes`; see `shared.ts`. */
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import * as graphemes from '../../graphemes.js';
@@ -8,8 +8,8 @@ import { oracles } from '../corpus.js';
 import { anyString, describeNamespace, runs } from './shared.js';
 
 describe('segmentation', () => {
-  it('is lossless', () => {
-    fc.assert(
+  it('is lossless', async () => {
+    await fc.assert(
       fc.property(anyString, (s) => {
         expect(graphemes.toArray(s).join('')).toBe(s);
       }),

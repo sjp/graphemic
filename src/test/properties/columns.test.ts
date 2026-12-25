@@ -1,6 +1,6 @@
 /** Properties of `columns`, which has no oracle and so no shared ones; see `shared.ts`. */
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import * as columns from '../../columns.js';
@@ -26,8 +26,8 @@ describe('columns', () => {
   // other — a length is the sum of its parts, and no operation ever hands back
   // more columns than it was given a budget for — and those are exactly the
   // properties a table renderer depends on.
-  it('measures a string as the sum of its graphemes', () => {
-    fc.assert(
+  it('measures a string as the sum of its graphemes', async () => {
+    await fc.assert(
       fc.property(anyString, (s) => {
         const total = graphemes.toArray(s).reduce((sum, one) => sum + widthOf(one), 0);
         expect(widthOf(s)).toBe(total);
@@ -36,8 +36,8 @@ describe('columns', () => {
     );
   });
 
-  it('draws no character in more than two columns', () => {
-    fc.assert(
+  it('draws no character in more than two columns', async () => {
+    await fc.assert(
       fc.property(anyString, (s) => {
         for (const grapheme of graphemes.toArray(s)) {
           expect(widthOf(grapheme)).toBeLessThanOrEqual(2);
@@ -47,8 +47,8 @@ describe('columns', () => {
     );
   });
 
-  it('never widens anything by counting ambiguous characters as narrow', () => {
-    fc.assert(
+  it('never widens anything by counting ambiguous characters as narrow', async () => {
+    await fc.assert(
       fc.property(anyString, (s) => {
         expect(widthOf(s)).toBeLessThanOrEqual(columns.length(s, { ambiguous: 2 }));
       }),
@@ -56,7 +56,7 @@ describe('columns', () => {
     );
   });
 
-  it('slices to no more columns than were asked for', () => {
+  it('slices to no more columns than were asked for', async () => {
     // Forward ranges only: a negative offset means something other than the
     // width it spells, and the arithmetic this is checking is the width.
     const forwardRange = anyString.chain((s) => {
@@ -64,7 +64,7 @@ describe('columns', () => {
       return fc.tuple(fc.constant(s), index, index);
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(forwardRange, ([s, start, end]) => {
         expect(widthOf(columns.slice(s, start, end))).toBeLessThanOrEqual(Math.max(end - start, 0));
       }),
@@ -72,8 +72,8 @@ describe('columns', () => {
     );
   });
 
-  it('slices only whole characters, wherever the range falls', () => {
-    fc.assert(
+  it('slices only whole characters, wherever the range falls', async () => {
+    await fc.assert(
       fc.property(withRange(widthOf), ([s, start, end]) => {
         const cut = columns.slice(s, start, end);
         expect(isContiguousRun(graphemes.toArray(s), graphemes.toArray(cut))).toBe(true);
@@ -83,8 +83,8 @@ describe('columns', () => {
     );
   });
 
-  it('truncates to no more columns than were asked for', () => {
-    fc.assert(
+  it('truncates to no more columns than were asked for', async () => {
+    await fc.assert(
       fc.property(
         withBudget(widthOf),
         fc.constantFrom(undefined, { ellipsis: ELLIPSIS }),
@@ -98,8 +98,8 @@ describe('columns', () => {
     );
   });
 
-  it('returns the string itself when all of it fits', () => {
-    fc.assert(
+  it('returns the string itself when all of it fits', async () => {
+    await fc.assert(
       fc.property(anyString, (s) => {
         expect(columns.truncate(s, widthOf(s))).toBe(s);
       }),
@@ -112,8 +112,8 @@ describe('columns', () => {
     // nothing may join across the join the padding creates.
     const fills = fc.constantFrom(' ', '.', '0', 'ab', '東', '東x', '\u{1F44B}');
 
-    it('never exceeds the target, and falls short by less than one fill', () => {
-      fc.assert(
+    it('never exceeds the target, and falls short by less than one fill', async () => {
+      await fc.assert(
         fc.property(unjoinable, fc.nat({ max: 40 }), fills, (s, target, fill) => {
           const floor = Math.max(target - (widthOf(fill) - 1), widthOf(s));
           for (const padded of [
@@ -128,8 +128,8 @@ describe('columns', () => {
       );
     });
 
-    it('hits the target exactly with a one-column fill', () => {
-      fc.assert(
+    it('hits the target exactly with a one-column fill', async () => {
+      await fc.assert(
         fc.property(
           unjoinable,
           fc.nat({ max: 40 }),
@@ -144,8 +144,8 @@ describe('columns', () => {
       );
     });
 
-    it('leaves the string itself intact at either end', () => {
-      fc.assert(
+    it('leaves the string itself intact at either end', async () => {
+      await fc.assert(
         fc.property(unjoinable, fc.nat({ max: 40 }), fills, (s, target, fill) => {
           expect(columns.padStart(s, target, fill).endsWith(s)).toBe(true);
           expect(columns.padEnd(s, target, fill).startsWith(s)).toBe(true);

@@ -18,7 +18,7 @@
  * files so that they run side by side rather than one after the other.
  */
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect } from 'vitest';
 
 import * as codePoints from '../../codePoints.js';
